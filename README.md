@@ -109,5 +109,5 @@ requirements.txt         Python dependencies
 ```
 
 HTML, CSS, and JavaScript are maintained separately. This project is a Django-rendered web app, not a React Native app.
-gmail = funcation@gmail.com
+gmail =   
 password = 12345
