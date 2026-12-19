@@ -1,0 +1,352 @@
+.friends-topbar {
+  grid-template-columns: 1fr minmax(170px, 220px) 1fr;
+}
+
+.friends-title {
+  justify-self: center;
+  margin: 0;
+  color: #24272b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.friends-return {
+  justify-self: end;
+  color: #087d51;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.friends-page {
+  width: min(1120px, 100%);
+  min-height: calc(100vh - 62px);
+  margin: 0 auto;
+  padding-bottom: 90px;
+  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: #fff;
+}
+
+.friends-tabs {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.friends-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 112px;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: #777a7e;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.friends-tab span {
+  color: #92969a;
+  font-size: 11px;
+}
+
+.friends-tab.active {
+  border-bottom-color: #07864a;
+  color: #087d51;
+  font-weight: 600;
+}
+
+.friends-tab.active span {
+  color: #087d51;
+}
+
+.friends-list {
+  background: #fff;
+}
+
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.friend-avatar {
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  color: #30637d;
+  background: #dcecf2;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.friend-row:nth-child(4n + 2) .friend-avatar {
+  color: #936137;
+  background: #f2e7db;
+}
+
+.friend-row:nth-child(4n + 3) .friend-avatar {
+  color: #34715a;
+  background: #e2eee8;
+}
+
+.friend-row:nth-child(4n + 4) .friend-avatar {
+  color: #7253a6;
+  background: #eee5fb;
+}
+
+.friend-details {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.friend-details strong,
+.friend-details small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-details strong {
+  color: #202327;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.friend-details small {
+  color: #85898e;
+  font-size: 12px;
+}
+
+.friend-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 380px;
+}
+
+.friend-actions form {
+  margin: 0;
+}
+
+.friend-actions .message-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #13b76d;
+  border-radius: 18px;
+  color: #07884c;
+  background: #fff;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.friend-actions .message-action:hover {
+  background: #f0fbf5;
+}
+
+.friend-actions button {
+  min-width: 82px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid;
+  border-radius: 18px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.friend-actions .call-action {
+  min-width: 64px;
+  border-color: #d7e5dc;
+  color: #426451;
+  background: #f7faf8;
+}
+
+.friend-actions .call-action:hover {
+  background: #eaf5ee;
+}
+
+.follow-action {
+  border-color: #13b76d !important;
+  color: #07884c;
+}
+
+.follow-action:hover {
+  background: #f0fbf5;
+}
+
+.follow-action.is-following {
+  border-color: #d9e3dd !important;
+  color: #476354;
+  background: #f7faf8;
+}
+
+.report-action {
+  border-color: #ff7070 !important;
+  color: #e95050;
+}
+
+.report-action:hover {
+  background: #fff5f5;
+}
+
+.friends-empty {
+  margin: 0;
+  padding: 32px 18px;
+  color: #85898e;
+  font-size: 13px;
+  text-align: center;
+}
+
+.friends-notices {
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line);
+  color: #087d51;
+  background: #f1fbf5;
+  font-size: 12px;
+}
+
+.friends-notices p {
+  margin: 0;
+}
+
+.incoming-calls {
+  padding: 10px 18px;
+  border-bottom: 1px solid #d6ebdd;
+  color: #1d5e3a;
+  background: #eaf5ee;
+  font-size: 12px;
+}
+
+.incoming-calls a {
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 540px) {
+  .friends-topbar {
+    grid-template-columns: auto minmax(90px, 1fr) auto;
+    gap: 10px;
+  }
+
+  .friends-title {
+    font-size: 14px;
+  }
+
+  .friends-return {
+    font-size: 11px;
+  }
+
+  .friends-page {
+    min-height: calc(100vh - 58px);
+    padding-bottom: 82px;
+  }
+
+  .friends-tabs {
+    min-height: 48px;
+    padding: 0 6px;
+  }
+
+  .friends-tab {
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .friend-row {
+    gap: 10px;
+    min-height: 78px;
+    padding: 10px;
+  }
+
+  .friend-avatar {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 13px;
+  }
+
+  .friend-details strong {
+    font-size: 13px;
+  }
+
+  .friend-details small {
+    font-size: 11px;
+  }
+
+  .friend-actions {
+    gap: 5px;
+    max-width: 160px;
+  }
+
+  .friend-actions button {
+    min-width: 0;
+    min-height: 31px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .friend-actions .message-action {
+    min-width: 0;
+    min-height: 31px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .friend-actions .call-action {
+    min-width: 0;
+    min-height: 31px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .friend-row {
+    gap: 7px;
+    padding: 9px 7px;
+  }
+
+  .friend-avatar {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .friend-actions button {
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .friend-actions .message-action {
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .friend-actions .call-action {
+    padding: 0 6px;
+  }
+}

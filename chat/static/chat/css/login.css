@@ -1,0 +1,7 @@
+.login-card { width: min(100%, 430px); }
+.method-label { margin: 0 0 9px; color: #45445a; font-size: 11px; font-weight: 650; }
+.google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 45px; border: 1px solid #dedde7; border-radius: 7px; color: #39384a; background: white; font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s; }
+.google-button:hover { border-color: #c9c6d7; color: #39384a; background: #fbfbfd; }
+.google-button svg { width: 18px; height: 18px; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 19px 0; color: #a09fad; font-size: 10px; }
+.divider::before,.divider::after { height: 1px; flex: 1; background: #efeff4; content: ""; }

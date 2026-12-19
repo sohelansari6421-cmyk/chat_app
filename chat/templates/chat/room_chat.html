@@ -1,0 +1,145 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <title>{{ room_name }} · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'chat/css/room-chat.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'chat/css/chat-tools.css' %}?v=2">
+    <script src="{% static 'chat/js/chat-tools.js' %}?v=2" defer></script>
+    <script src="{% static 'chat/js/room-chat.js' %}?v=2" defer></script>
+    {% if room_type != 'chat' %}
+      <script src="{% static 'chat/js/room-call.js' %}?v=1" defer></script>
+    {% endif %}
+  </head>
+  <body
+    data-channel="{{ room_slug }}"
+    data-room-type="{{ room_type }}"
+    data-user-id="{{ user_id }}"
+    data-messages-url="{% url 'chat:messages' %}"
+    data-room-call-url="{% url 'chat:room_call' room_slug %}">
+    <header class="topbar room-chat-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <div class="room-chat-title">
+        <h1>{{ room_name }}</h1>
+        <span class="room-mode room-mode-{{ room_type }}">
+          {% if room_type == 'chat' %}TEXT{% else %}{{ room_type|upper }}{% endif %} MODE
+        </span>
+      </div>
+      <a class="room-chat-back" href="{% url 'chat:home' %}">Exit chat</a>
+    </header>
+    <main class="room-chat-page">
+      <div class="room-capability">
+        <strong>
+          {% if room_type == 'chat' %}Text chat · calls are not available
+          {% elif room_type == 'voice' %}Voice and text · video is not available
+          {% else %}Video, voice, and text are available{% endif %}
+        </strong>
+        {% if room_type != 'chat' %}
+          <span>Each person controls their own microphone and camera. The room owner cannot turn them on for someone else.</span>
+        {% endif %}
+        {% if member_count != None %}
+          <small>{{ member_count }} member{{ member_count|pluralize }}</small>
+        {% endif %}
+      </div>
+      {% if room_type != 'chat' %}
+        <section class="room-call-panel room-call-{{ room_type }}" id="room-call-panel" aria-label="Room voice and video call">
+          <div class="room-call-heading">
+            <div>
+              <strong>Room {{ room_type }} call</strong>
+              <small>Join when ready. Your microphone and camera stay under your control.</small>
+            </div>
+            <button type="button" class="room-call-join" data-room-call-action="join">Join call</button>
+            <button type="button" class="room-call-leave" data-room-call-action="leave" hidden>Leave call</button>
+          </div>
+          <div class="room-call-controls" hidden>
+            <button type="button" data-room-call-action="enable-mic">Enable my microphone</button>
+            <button type="button" data-room-call-action="toggle-mic" hidden>Mute my microphone</button>
+            {% if room_type == 'video' %}
+              <button type="button" data-room-call-action="enable-camera">Enable my camera</button>
+              <button type="button" data-room-call-action="toggle-camera" hidden>Turn my camera off</button>
+            {% endif %}
+          </div>
+          <p class="room-call-status" role="status">No active call. Join to start one.</p>
+          <div class="room-call-participants" aria-live="polite"></div>
+          <p class="room-call-error" role="alert" hidden></p>
+        </section>
+      {% endif %}
+      <section class="room-chat-messages" aria-label="Room messages" aria-live="polite">
+        {% for message in room_messages %}
+          <article class="room-message" data-message-id="{{ message.id }}">
+            <strong>{{ message.author }}</strong>
+            {% if message.text %}<p>{{ message.text|urlize }}</p>{% endif %}
+            {% if message.attachment %}
+              <a class="chat-attachment-link" href="{% url 'chat:room_message_attachment' message.pk %}">📎 {{ message.attachment_name|default:"Download attachment" }}</a>
+            {% endif %}
+            <time>{{ message.created_at|date:"g:i A" }}</time>
+          </article>
+        {% empty %}
+          <p class="room-chat-empty">No messages yet. Start the conversation.</p>
+        {% endfor %}
+      </section>
+      <div class="chat-tools" aria-label="Message tools">
+        <button type="button" data-tool="web" aria-expanded="false" aria-controls="room-web-panel">Website</button>
+        <button type="button" data-tool="youtube" aria-expanded="false" aria-controls="room-web-panel">Watch YouTube</button>
+        <button type="button" data-tool="games" aria-expanded="false" aria-controls="room-web-panel">Games</button>
+        <button type="button" data-insert-link="https://www.google.com/chrome/">Chrome link</button>
+        <button type="button" data-insert-link="https://www.youtube.com/">YouTube link</button>
+        <button type="button" data-insert-link="https://open.spotify.com/">Spotify link</button>
+        <button type="button" data-tool="emoji" aria-expanded="false" aria-controls="room-emoji-picker">Emoji</button>
+        <button type="button" data-tool="location">Share location</button>
+        <button type="button" data-tool="attachment">Attach file</button>
+        <input class="chat-attachment-input" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.md,.docx,.xlsx,.pptx" hidden>
+      </div>
+      <section class="room-web-panel" id="room-web-panel" aria-label="Web and game launcher" hidden>
+        <div class="room-web-panel-heading">
+          <strong data-web-panel-title>Website</strong>
+          <button type="button" data-close-web-panel aria-label="Close web and game launcher">×</button>
+        </div>
+        <form class="room-web-address">
+          <label class="sr-only" for="room-web-address-input">Website address</label>
+          <input id="room-web-address-input" type="url" inputmode="url" placeholder="https://youtube.com" autocomplete="off">
+          <button type="submit">Open</button>
+          <button type="button" data-share-web-url>Share link</button>
+        </form>
+        <div class="room-game-launcher" aria-label="Group games" hidden>
+          <button type="button" data-game-name="Chess" data-game-url="https://www.chess.com/play/online">♟ Chess</button>
+          <button type="button" data-game-name="UNO" data-game-url="https://www.crazygames.com/game/uno">🎴 UNO</button>
+          <button type="button" data-game-name="Ludo" data-game-url="https://ludoking.com/">🎲 Ludo</button>
+          <button type="button" data-game-name="Tic-Tac-Toe" data-game-url="https://playtictactoe.org/">⭕ Tic-Tac-Toe</button>
+        </div>
+        <div class="room-web-frame-wrap">
+          <iframe class="room-web-frame" title="Shared room website" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+          <p class="room-web-empty">Enter a website or choose a game.</p>
+        </div>
+        <a class="room-web-new-tab" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in new tab</a>
+      </section>
+      <div class="chat-emoji-picker" id="room-emoji-picker" aria-label="Choose an emoji" hidden>
+        <button type="button" data-emoji="😀">😀</button>
+        <button type="button" data-emoji="😂">😂</button>
+        <button type="button" data-emoji="😊">😊</button>
+        <button type="button" data-emoji="😍">😍</button>
+        <button type="button" data-emoji="👍">👍</button>
+        <button type="button" data-emoji="❤️">❤️</button>
+        <button type="button" data-emoji="🎉">🎉</button>
+        <button type="button" data-emoji="🙏">🙏</button>
+      </div>
+      <p class="chat-tool-status" role="status" hidden></p>
+      <form class="room-chat-composer">
+        {% csrf_token %}
+        <label class="sr-only" for="room-message-input">Message the room</label>
+        <input id="room-message-input" maxlength="1000" autocomplete="off" placeholder="Message {{ room_name }}..." required>
+        <button type="submit" aria-label="Send message">➤</button>
+      </form>
+      <p class="room-chat-error" role="status" hidden></p>
+    </main>
+    {% if room_type != 'chat' %}
+      {{ ice_servers|json_script:"room-ice-servers" }}
+    {% endif %}
+    {% include "chat/components/bottom_navigation.html" with active_page="chats" %}
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <title>{{ display_name }} · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'chat/css/profile.css' %}?v=2">
+    <script src="{% static 'chat/js/profile.js' %}?v=2" defer></script>
+  </head>
+  <body>
+    <header class="topbar profile-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <h1 class="page-title">Profile</h1>
+      <a class="profile-back-link" href="{% url 'chat:friends' %}">Friends</a>
+    </header>
+
+    <main class="profile-page public-profile-page">
+      <section class="profile-card public-profile-card" aria-labelledby="public-profile-name">
+        <div class="profile-avatar">
+          {% if profile.avatar %}
+            <img src="{% url 'chat:avatar_media' profile.user_id %}" alt="">
+          {% else %}
+            {{ display_name|slice:":1"|upper }}
+          {% endif %}
+        </div>
+        <h2 id="public-profile-name">{{ display_name }}</h2>
+        <div class="profile-stats" aria-label="Social counts">
+          <div><strong>{{ friends_count }}</strong><span>Friends</span></div>
+          <div><strong>{{ following_count }}</strong><span>Following</span></div>
+          <div><strong>{{ followers_count }}</strong><span>Followers</span></div>
+        </div>
+        <button class="share-profile-button" type="button" data-share-profile
+                data-profile-url="{{ request.build_absolute_uri }}">
+          ↗ Share profile
+        </button>
+        <p class="share-status" data-share-status role="status" aria-live="polite"></p>
+        <input class="share-link" type="url" data-share-link readonly hidden
+               aria-label="Profile link">
+      </section>
+    </main>
+
+    {% if request.user.is_authenticated %}
+      {% include "chat/components/bottom_navigation.html" with active_page="friends" %}
+    {% else %}
+      <a class="profile-signin-link" href="{% url 'chat:login' %}?next={{ request.get_full_path|urlencode }}">Sign in to Chat app</a>
+    {% endif %}
+  </body>
+</html>

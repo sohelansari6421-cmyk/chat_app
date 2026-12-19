@@ -1,0 +1,6 @@
+.register-card { width: min(100%, 520px); }
+.registration-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; }
+
+@media (max-width: 420px) {
+  .registration-fields { grid-template-columns: 1fr; }
+}

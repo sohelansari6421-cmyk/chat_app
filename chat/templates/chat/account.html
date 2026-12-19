@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Your Orbit account</title>
+    <link rel="stylesheet" href="{% static 'chat/css/auth-base.css' %}">
+    <link rel="stylesheet" href="{% static 'chat/css/account.css' %}">
+  </head>
+  <body>
+    <main class="auth-layout">
+      <section class="auth-card account-card">
+        <a class="brand" href="{% url 'chat:home' %}" aria-label="Orbit home"><span class="brand-mark">◉</span>orbit<span class="brand-period">.</span></a>
+        <div class="auth-heading">
+          <p class="eyebrow">ACCOUNT</p>
+          <h1>You’re signed in</h1>
+          <p class="subtitle">Welcome, {{ request.user.first_name|default:request.user.email }}.</p>
+        </div>
+        {% if messages %}
+          <div class="notice notice-info" role="status">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        <p class="session-warning"><strong>Session notice:</strong> Your session can stay active for up to 30 days. Logging out ends it immediately; sign in again anytime.</p>
+        <form method="post" action="{% url 'chat:logout' %}">
+          {% csrf_token %}
+          <button class="primary-button" type="submit">Log out</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

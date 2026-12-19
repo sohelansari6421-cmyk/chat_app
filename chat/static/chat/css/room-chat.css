@@ -1,0 +1,296 @@
+.room-chat-topbar {
+  grid-template-columns: 1fr minmax(170px, 1fr) 1fr;
+}
+
+.room-chat-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.room-chat-title h1 {
+  overflow: hidden;
+  margin: 0;
+  color: #24272b;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-chat-back {
+  justify-self: end;
+  padding: 7px 11px;
+  border-radius: 18px;
+  color: #087d51;
+  background: #eaf5ee;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.room-chat-page {
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, 100%);
+  height: calc(100dvh - 62px);
+  min-height: 360px;
+  margin: 0 auto;
+  padding: 14px 16px 94px;
+  border-right: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: #f7f8f9;
+}
+
+.room-capability {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  color: #1d5e3a;
+  background: #eaf5ee;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.room-capability strong {
+  font-size: 12px;
+}
+
+.room-capability small,
+.room-capability span {
+  color: #577260;
+  font-size: 10px;
+}
+
+.room-call-panel {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px;
+  border: 1px solid #dcece3;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.room-call-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-call-heading > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.room-call-heading strong {
+  color: #1d5e3a;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.room-call-heading small {
+  color: #68756f;
+  font-size: 9px;
+}
+
+.room-call-panel button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 17px;
+  color: #fff;
+  background: #07864a;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.room-call-panel .room-call-leave {
+  background: #d93c3c;
+}
+
+.room-call-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.room-call-controls button {
+  color: #17613c;
+  background: #eaf5ee;
+}
+
+.room-call-status,
+.room-call-error {
+  margin: 0;
+  color: #577260;
+  font-size: 10px;
+}
+
+.room-call-error {
+  color: #a63d4b;
+}
+
+.room-call-participants {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+}
+
+.room-call-tile {
+  display: grid;
+  flex: 0 0 auto;
+  width: 100px;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 9px;
+  color: #1d5e3a;
+  background: #eaf5ee;
+  font-size: 9px;
+  text-align: center;
+}
+
+.room-call-tile video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #25332b;
+}
+
+.room-call-tile audio {
+  display: none;
+}
+
+.room-call-video .room-call-tile {
+  width: min(150px, 30vw);
+}
+
+.room-chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  overflow: auto;
+  padding: 4px 0 12px;
+}
+
+.room-message {
+  align-self: flex-start;
+  max-width: min(76%, 620px);
+  padding: 9px 11px 6px;
+  border: 1px solid #e8e9eb;
+  border-radius: 12px 12px 12px 4px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.room-message strong {
+  color: #087d51;
+  font-size: 10px;
+}
+
+.room-message p {
+  margin: 4px 0 0;
+  color: #24272b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.room-message time {
+  display: block;
+  margin-top: 5px;
+  color: #85898e;
+  font-size: 9px;
+  text-align: right;
+}
+
+.room-chat-empty {
+  align-self: center;
+  margin: auto;
+  color: #85898e;
+  font-size: 12px;
+}
+
+.room-chat-composer {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e8e9eb;
+  border-radius: 22px;
+  background: #fff;
+}
+
+.room-chat-composer input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0;
+  outline: 0;
+  color: #24272b;
+  background: transparent;
+  font-size: 13px;
+}
+
+.room-chat-composer button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #07864a;
+}
+
+.room-chat-error {
+  margin: 6px 8px 0;
+  color: #a63d4b;
+  font-size: 11px;
+}
+
+@media (max-width: 540px) {
+  .room-chat-topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 0 9px;
+  }
+
+  .room-chat-title {
+    gap: 5px;
+  }
+
+  .room-chat-title h1 {
+    font-size: 12px;
+  }
+
+  .room-chat-title .room-mode {
+    padding: 4px 6px;
+    font-size: 8px;
+  }
+
+  .room-chat-back {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+
+  .room-call-heading small {
+    max-width: 170px;
+  }
+
+  .room-call-panel button {
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .room-chat-page {
+    height: calc(100dvh - 58px);
+    padding: 12px 10px 86px;
+  }
+}

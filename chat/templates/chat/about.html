@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>About Orbit</title>
+    <link rel="stylesheet" href="{% static 'chat/css/auth-base.css' %}">
+    <link rel="stylesheet" href="{% static 'chat/css/info-page.css' %}">
+  </head>
+  <body>
+    <main class="auth-layout">
+      <article class="auth-card info-card">
+        <nav class="info-page-nav" aria-label="Main navigation">
+          <a class="brand" href="{% url 'chat:home' %}" aria-label="Orbit home"><span class="brand-mark">◉</span>orbit<span class="brand-period">.</span></a>
+          <a href="{% url 'chat:about' %}">About us</a>
+          <a href="{% url 'chat:privacy' %}">Privacy policy</a>
+        </nav>
+        <p class="eyebrow">ABOUT US</p>
+        <h1>About Orbit</h1>
+        <div class="info-copy">
+          <p>Orbit is a simple place for people to share ideas and talk together.</p>
+          <p>Create a public room, invite others to find it, and keep the conversation going. Orbit also includes shared channels for everyday discussions.</p>
+        </div>
+        <a class="back-home" href="{% url 'chat:home' %}">← Back to Orbit</a>
+      </article>
+    </main>
+  </body>
+</html>

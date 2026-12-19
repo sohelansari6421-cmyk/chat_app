@@ -1,0 +1,72 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251e">
+    <title>{{ call.get_mode_display }} call · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/call.css' %}?v=2">
+    {{ ice_servers|json_script:"ice-servers" }}
+    <script src="{% static 'chat/js/call.js' %}?v=2" defer></script>
+  </head>
+  <body
+    data-api-url="{% url 'chat:call_signal' call.call_id %}"
+    data-friends-url="{% url 'chat:friends' %}"
+    data-csrf-token="{{ csrf_token }}"
+    data-mode="{{ call.mode }}"
+    data-is-caller="{{ is_caller|yesno:'true,false' }}"
+    data-is-incoming="{{ is_incoming|yesno:'true,false' }}"
+    data-person-name="{{ person.get_full_name|default:person.username }}">
+    <main class="call-screen">
+      <header class="call-header">
+        <a href="{% url 'chat:friends' %}" aria-label="Back to friends">‹</a>
+        <div>
+          <strong>{{ call.get_mode_display }} call</strong>
+          <small>{{ person.get_full_name|default:person.username }}</small>
+        </div>
+        <span class="call-mode-tag">{{ call.get_mode_display|upper }}</span>
+      </header>
+
+      <section class="call-stage" aria-label="Call participant">
+        <div class="remote-placeholder">
+          <span class="call-avatar">{{ person.first_name|default:person.username|slice:":1"|upper }}</span>
+          <strong>{{ person.get_full_name|default:person.username }}</strong>
+          <p id="call-status" role="status" aria-live="polite">
+            {% if is_incoming %}Incoming {{ call.get_mode_display|lower }} call
+            {% elif call.status == 'ringing' %}Calling {{ person.get_full_name|default:person.username }}…
+            {% elif call.status == 'accepted' %}Enable your own devices to join
+            {% else %}This call has ended{% endif %}
+          </p>
+        </div>
+        {% if call.mode == 'video' %}
+          <video class="remote-video" autoplay muted playsinline></video>
+          <video class="local-video" autoplay muted playsinline hidden></video>
+        {% endif %}
+      </section>
+
+      <aside class="call-privacy">
+        <strong>Only you control your devices</strong>
+        <span>The other person cannot turn your microphone or camera on. Accept the call, then choose which of your own devices to enable.</span>
+      </aside>
+
+      <section class="call-actions" aria-label="Call controls">
+        {% if is_incoming %}
+          <button class="accept-call" type="button" data-action="accept">Accept call</button>
+          <button class="decline-call" type="button" data-action="decline">Decline</button>
+        {% endif %}
+        <button class="device-action" type="button" data-action="enable-mic" aria-label="Enable your microphone" hidden>🎙 Enable microphone</button>
+        {% if call.mode == 'video' %}
+          <button class="device-action" type="button" data-action="enable-camera" aria-label="Enable your camera" hidden>📷 Enable camera</button>
+        {% endif %}
+        <button class="device-action" type="button" data-action="toggle-mic" aria-pressed="true" hidden>🎙 Mute microphone</button>
+        {% if call.mode == 'video' %}
+          <button class="device-action" type="button" data-action="toggle-camera" aria-pressed="true" hidden>📷 Turn camera off</button>
+        {% endif %}
+        <button class="end-call" type="button" data-action="end" aria-label="Hang up">Hang up</button>
+      </section>
+      <p class="call-error" role="status" hidden></p>
+    </main>
+    <audio class="remote-audio" autoplay {% if call.mode == 'video' %}hidden{% endif %}></audio>
+  </body>
+</html>

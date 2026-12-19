@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Create your Orbit account</title>
+    <link rel="stylesheet" href="{% static 'chat/css/auth-base.css' %}">
+    <link rel="stylesheet" href="{% static 'chat/css/register.css' %}">
+    <script src="{% static 'chat/js/auth.js' %}" defer></script>
+  </head>
+  <body>
+    <main class="auth-layout">
+      <section class="auth-card register-card" aria-labelledby="page-title">
+        <a class="brand" href="{% url 'chat:home' %}" aria-label="Orbit home"><span class="brand-mark">◉</span>orbit<span class="brand-period">.</span></a>
+        <div class="auth-heading">
+          <p class="eyebrow">NEW TO ORBIT?</p>
+          <h1 id="page-title">Create your account</h1>
+          <p class="subtitle">Enter your details below to register with email and password.</p>
+        </div>
+
+        {% if messages %}
+          <div class="notice notice-info" role="status">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" class="auth-form registration-form" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <div class="registration-fields">
+            <div class="field">
+              <label for="{{ form.display_name.id_for_label }}">Full name</label>
+              {{ form.display_name }}
+              {% for error in form.display_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.email.id_for_label }}">Email address</label>
+              {{ form.email }}
+              {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.password1.id_for_label }}">Password</label>
+              <div class="password-wrap">
+                {{ form.password1 }}
+                <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+              {% for error in form.password1.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+              <div class="password-wrap">
+                {{ form.password2 }}
+                <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+              {% for error in form.password2.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+          </div>
+          <button class="primary-button" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-switch"><span>Already registered?</span> <a href="{% url 'chat:login' %}">Go to sign in</a></p>
+        <p class="session-warning"><strong>Session:</strong> Expires after 30 days without activity. Log out to end it immediately.</p>
+      </section>
+    </main>
+  </body>
+</html>

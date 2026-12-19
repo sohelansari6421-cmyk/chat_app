@@ -1,0 +1,106 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <meta name="description" content="Find friends and manage who you follow.">
+    <title>Friends · Chat app</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'chat/css/friends.css' %}?v=3">
+    <script src="{% static 'chat/js/friends.js' %}?v=2" defer></script>
+  </head>
+  <body data-incoming-calls-url="{% url 'chat:incoming_calls' %}">
+    <header class="topbar friends-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <h1 class="friends-title">Friends</h1>
+      <a class="friends-return" href="{% url 'chat:home' %}">Chats</a>
+    </header>
+
+    <main class="friends-page">
+      <nav class="friends-tabs" aria-label="People">
+        <a class="friends-tab{% if active_tab == 'following' %} active{% endif %}"
+           href="{% url 'chat:friends' %}?tab=following"
+           {% if active_tab == 'following' %}aria-current="page"{% endif %}>
+          Following <span>{{ following_count }}</span>
+        </a>
+        <a class="friends-tab{% if active_tab == 'friends' %} active{% endif %}"
+           href="{% url 'chat:friends' %}?tab=friends"
+           {% if active_tab == 'friends' %}aria-current="page"{% endif %}>
+          Friends <span>{{ friends_count }}</span>
+        </a>
+        <a class="friends-tab{% if active_tab == 'followers' %} active{% endif %}"
+           href="{% url 'chat:friends' %}?tab=followers"
+           {% if active_tab == 'followers' %}aria-current="page"{% endif %}>
+          Followers <span>{{ followers_count }}</span>
+        </a>
+      </nav>
+
+      {% if messages %}
+        <div class="friends-notices" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="incoming-calls" id="incoming-calls" role="status" hidden></div>
+
+      <section class="friends-list" aria-label="{{ active_tab|title }}">
+        {% for person in people %}
+          <article class="friend-row">
+            <span class="friend-avatar" aria-hidden="true">{{ person.initials }}</span>
+            <div class="friend-details">
+              <strong>{{ person.name }}</strong>
+              <small>{{ person.subtitle }}</small>
+            </div>
+            <div class="friend-actions">
+              {% if person.can_message %}
+                <a class="message-action" href="{% url 'chat:direct_message' person.id %}">
+                  Message
+                </a>
+                <form method="post" action="{% url 'chat:start_friend_call' person.id 'voice' %}">
+                  {% csrf_token %}
+                  <button class="call-action" type="submit" aria-label="Voice call {{ person.name }}">Voice</button>
+                </form>
+                <form method="post" action="{% url 'chat:start_friend_call' person.id 'video' %}">
+                  {% csrf_token %}
+                  <button class="call-action" type="submit" aria-label="Video call {{ person.name }}">Video</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{% url 'chat:toggle_follow' person.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <input type="hidden" name="action" value="{% if person.is_following %}unfollow{% else %}follow{% endif %}">
+                <button class="follow-action{% if person.is_following %} is-following{% endif %}"
+                        type="submit"
+                        aria-label="{% if person.is_following %}Unfollow{% else %}Follow{% endif %} {{ person.name }}">
+                  {% if person.is_following %}Following{% else %}Follow{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'chat:report_user' person.id %}" data-report-form>
+                {% csrf_token %}
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <button class="report-action" type="submit" aria-label="Report {{ person.name }}">Report</button>
+              </form>
+            </div>
+          </article>
+        {% empty %}
+          <p class="friends-empty">
+            {% if active_tab == 'friends' %}
+              No mutual friends yet. Follow someone who follows you back to see them here.
+            {% elif active_tab == 'following' %}
+              You are not following anyone yet.
+            {% else %}
+              You do not have any followers yet.
+            {% endif %}
+          </p>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include "chat/components/bottom_navigation.html" with active_page="friends" %}
+  </body>
+</html>

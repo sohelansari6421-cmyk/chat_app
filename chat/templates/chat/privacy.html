@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Privacy Policy — Orbit</title>
+    <link rel="stylesheet" href="{% static 'chat/css/auth-base.css' %}">
+    <link rel="stylesheet" href="{% static 'chat/css/info-page.css' %}">
+  </head>
+  <body>
+    <main class="auth-layout">
+      <article class="auth-card info-card">
+        <nav class="info-page-nav" aria-label="Main navigation">
+          <a class="brand" href="{% url 'chat:home' %}" aria-label="Orbit home"><span class="brand-mark">◉</span>orbit<span class="brand-period">.</span></a>
+          <a href="{% url 'chat:about' %}">About us</a>
+          <a href="{% url 'chat:privacy' %}">Privacy policy</a>
+        </nav>
+        <p class="eyebrow">YOUR PRIVACY</p>
+        <h1>Privacy Policy</h1>
+        <div class="info-copy">
+          <p>Orbit stores account details, follows, reports, and session information needed to keep you signed in. Passwords are handled by Django's authentication system and are stored as hashes, not plain text.</p>
+          <p>Private messages and their attachments are deleted after 24 hours. Room messages are temporary and are removed when no active room session can still see them. Call-signaling data is removed when a call ends; stale signaling data is cleaned up periodically.</p>
+          <p>If Google sign-in is configured and you choose to use it, Google provides the account information needed to sign you in. The application stores this data in its configured database.</p>
+          <p>This is a starter application. Before using it with real users, the operator should provide contact details, retention and deletion procedures, and any additional disclosures required for their deployment.</p>
+        </div>
+        <a class="back-home" href="{% url 'chat:home' %}">← Back to Orbit</a>
+      </article>
+    </main>
+  </body>
+</html>

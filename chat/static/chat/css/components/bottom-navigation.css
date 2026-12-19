@@ -1,0 +1,72 @@
+.bottom-navigation {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: min(1120px, 100%);
+  min-height: 76px;
+  padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border: 1px solid #e8e9eb;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+  box-shadow: 0 -3px 14px #17191c0a;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 0;
+  color: #00695c;
+  background: transparent;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bottom-nav-item svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.bottom-nav-item span {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.bottom-nav-item.active span {
+  font-weight: 600;
+}
+
+@media (max-width: 540px) {
+  .bottom-navigation {
+    min-height: 70px;
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-item {
+    gap: 3px;
+  }
+
+  .bottom-nav-item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bottom-nav-item span {
+    font-size: 11px;
+  }
+}

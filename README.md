@@ -20,6 +20,26 @@ The app uses local SQLite when `DATABASE_URL` is not set and `DEBUG` is enabled.
 
 For Railway, create a Neon project, copy its pooled connection string (the hostname contains `-pooler`), and add it as the `DATABASE_URL` variable in the Railway app service's Variables settings. Neon connection strings should include `sslmode=require`; Django also requires SSL for this connection. Before deploying a schema change, run `python manage.py migrate` against the Neon database using its direct, non-pooled connection string. Do not paste database credentials into source code or chat.
 
+## Deploy to Railway
+
+The project includes Gunicorn and WhiteNoise for serving Django and static assets in production. Connect the GitHub repository to Railway, leave the build command on automatic detection, and set the service start command to:
+
+```sh
+python manage.py collectstatic --noinput && python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+```
+
+Set these variables in the Railway service before deploying:
+
+- `DJANGO_DEBUG` = `false`
+- `DJANGO_SECRET_KEY` = a newly generated Django secret key
+- `DJANGO_ALLOWED_HOSTS` = the Railway domain without `https://`
+- `DJANGO_CSRF_TRUSTED_ORIGINS` = the Railway domain with `https://`
+- `DATABASE_URL` = Neon's pooled connection string
+
+Generate a secret locally with `.venv/bin/python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`. Never add the generated value or Neon connection string to Git.
+
+Railway's local filesystem is not a permanent file store. Profile photos and private chat/story attachments can disappear after a redeploy or restart unless persistent storage is configured. Neon stores the database, not uploaded files. For a demo, avoid relying on uploaded files until a persistent volume or private object storage is configured.
+
 ## Google OAuth setup
 
 Create a Google OAuth client for a web application and add this authorized redirect URI:

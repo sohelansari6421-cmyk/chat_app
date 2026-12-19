@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <title>Chat with {{ person.get_full_name|default:person.username }} · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'chat/css/direct-message.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'chat/css/chat-tools.css' %}?v=1">
+    <script src="{% static 'chat/js/chat-tools.js' %}?v=1" defer></script>
+    <script src="{% static 'chat/js/direct-message.js' %}?v=2" defer></script>
+    <script src="{% static 'chat/js/friends.js' %}?v=2" defer></script>
+  </head>
+  <body
+    data-messages-url="{% url 'chat:direct_messages' person.pk %}"
+    data-incoming-calls-url="{% url 'chat:incoming_calls' %}">
+    <header class="topbar direct-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <div class="direct-person">
+        <strong>{{ person.get_full_name|default:person.username }}</strong>
+        <small>Private chat · mutual friends</small>
+      </div>
+      <div class="direct-top-actions">
+        <form method="post" action="{% url 'chat:start_friend_call' person.pk 'voice' %}">
+          {% csrf_token %}
+          <button type="submit" aria-label="Voice call {{ person.get_full_name|default:person.username }}">☎</button>
+        </form>
+        <form method="post" action="{% url 'chat:start_friend_call' person.pk 'video' %}">
+          {% csrf_token %}
+          <button type="submit" aria-label="Video call {{ person.get_full_name|default:person.username }}">▣</button>
+        </form>
+        <a class="direct-back" href="{% url 'chat:friends' %}">Exit chat</a>
+      </div>
+    </header>
+    <main class="direct-chat">
+      <div class="incoming-calls" id="incoming-calls" role="status" hidden></div>
+      <p class="direct-notice">Only you and {{ person.get_full_name|default:person.username }} can see this conversation.</p>
+      <section class="direct-messages" aria-live="polite" aria-label="Messages">
+        {% for message in direct_messages %}
+          <article class="direct-message{% if message.sender_id == request.user.pk %} mine{% endif %}"
+                   data-message-id="{{ message.pk }}">
+            {% if message.text %}<p>{{ message.text|urlize }}</p>{% endif %}
+            {% if message.attachment %}
+              <a class="chat-attachment-link" href="{% url 'chat:direct_message_attachment' message.pk %}">📎 {{ message.attachment_name|default:"Download attachment" }}</a>
+            {% endif %}
+            <time>{{ message.created_at|date:"g:i A" }}</time>
+          </article>
+        {% empty %}
+          <p class="direct-empty">Say hello to start chatting.</p>
+        {% endfor %}
+      </section>
+      <div class="chat-tools" aria-label="Message tools">
+        <button type="button" data-insert-link="https://www.google.com/chrome/">Chrome</button>
+        <button type="button" data-insert-link="https://www.youtube.com/">YouTube</button>
+        <button type="button" data-insert-link="https://open.spotify.com/">Spotify</button>
+        <button type="button" data-tool="emoji" aria-expanded="false" aria-controls="direct-emoji-picker">Emoji</button>
+        <button type="button" data-tool="location">Share location</button>
+        <button type="button" data-tool="attachment">Attach file</button>
+        <input class="chat-attachment-input" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.md,.docx,.xlsx,.pptx" hidden>
+      </div>
+      <div class="chat-emoji-picker" id="direct-emoji-picker" aria-label="Choose an emoji" hidden>
+        <button type="button" data-emoji="😀">😀</button>
+        <button type="button" data-emoji="😂">😂</button>
+        <button type="button" data-emoji="😊">😊</button>
+        <button type="button" data-emoji="😍">😍</button>
+        <button type="button" data-emoji="👍">👍</button>
+        <button type="button" data-emoji="❤️">❤️</button>
+        <button type="button" data-emoji="🎉">🎉</button>
+        <button type="button" data-emoji="🙏">🙏</button>
+      </div>
+      <p class="chat-tool-status" role="status" hidden></p>
+      <form class="direct-composer">
+        {% csrf_token %}
+        <label class="sr-only" for="direct-message-input">Message</label>
+        <input id="direct-message-input" maxlength="1000" autocomplete="off" placeholder="Message {{ person.get_full_name|default:person.username }}..." required>
+        <button type="submit" aria-label="Send message">➤</button>
+      </form>
+      <p class="direct-error" role="status" hidden></p>
+    </main>
+    {% include "chat/components/bottom_navigation.html" with active_page="friends" %}
+  </body>
+</html>

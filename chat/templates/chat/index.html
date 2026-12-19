@@ -1,0 +1,115 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <meta name="description" content="Find a room and join the conversation.">
+    <title>Chat app</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=4">
+    <script src="{% static 'chat/js/app.js' %}" defer></script>
+  </head>
+  <body data-selected-channel="{{ selected_channel }}">
+    <header class="topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <form class="navbar-search" method="get" action="{% url 'chat:home' %}" role="search">
+        <label class="sr-only" for="room-search">Search rooms</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="room-search" type="search" name="q" value="{{ room_query }}" placeholder="Search rooms...">
+      </form>
+      <button class="create-room-button" type="button" data-open-room-dialog>
+        <span aria-hidden="true">＋</span> Create room
+      </button>
+    </header>
+
+    <main class="room-directory">
+      <div class="section-heading">
+        <h1>ROOMS</h1>
+        <span>Explore rooms</span>
+      </div>
+
+      {% if messages %}
+        <div class="room-notices" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if has_current_room %}
+        <section class="current-room" aria-label="Current room">
+          <div>
+            <span class="current-room-label">CURRENT ROOM</span>
+            <strong>{{ current_room_name }}</strong>
+            <small>
+              {% if current_room_type == 'chat' %}Text chat · no calls
+              {% elif current_room_type == 'voice' %}Voice and text · no video
+              {% else %}Video, voice, and text{% endif %}
+            </small>
+          </div>
+          <span class="room-mode room-mode-{{ current_room_type }}">
+            {% if current_room_type == 'chat' %}TEXT{% else %}{{ current_room_type|upper }}{% endif %} MODE
+          </span>
+        </section>
+      {% endif %}
+
+      <section class="room-list" aria-label="Available rooms">
+        {% for room in room_cards %}
+          <article class="room-card">
+            <a class="room-open" href="{% url 'chat:room_chat' room.slug %}">
+              <span class="room-icon" aria-hidden="true">#</span>
+              <span class="room-details">
+                <strong>{{ room.name }}</strong>
+                <small>{{ room.description }}</small>
+                {% if room.member_count != None %}
+                  <small class="room-capacity">
+                    {{ room.member_count }}{% if room.max_members %}/{{ room.max_members }}{% endif %} people
+                  </small>
+                {% endif %}
+              </span>
+            </a>
+            <span class="room-card-actions">
+              <span class="room-mode room-mode-{{ room.room_type }}">
+                {% if room.room_type == 'chat' %}TEXT{% else %}{{ room.room_type|upper }}{% endif %}
+              </span>
+            {% if room.is_joined %}
+              <a class="room-status joined" href="{% url 'chat:room_chat' room.slug %}">Open</a>
+            {% else %}
+              <form method="post" action="{% url 'chat:join_room' room.slug %}">
+                {% csrf_token %}
+                <button class="room-status join" type="submit">Join</button>
+              </form>
+            {% endif %}
+            </span>
+          </article>
+        {% empty %}
+          <p class="empty-rooms">No rooms found. Try another search.</p>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include "chat/components/bottom_navigation.html" with active_page="chats" %}
+
+    <dialog class="room-dialog" aria-labelledby="room-dialog-title">
+      <form method="post" action="{% url 'chat:create_room' %}" class="room-dialog-form">
+        {% csrf_token %}
+        <button class="dialog-close" type="button" data-close-room-dialog aria-label="Close">×</button>
+        <h2 id="room-dialog-title">Create a public room</h2>
+        <p>Anyone can join. Room names can be reused.</p>
+        <label for="{{ room_form.name.id_for_label }}">Topic or room name</label>
+        {{ room_form.name }}
+        <label for="{{ room_form.room_type.id_for_label }}">Room mode</label>
+        {{ room_form.room_type }}
+        <p class="room-mode-hint">
+          Chat is text only. Voice includes audio and text. Video includes video, audio, and text.
+        </p>
+        <label for="{{ room_form.max_members.id_for_label }}">Maximum people, including you</label>
+        {{ room_form.max_members }}
+        <button class="dialog-submit" type="submit">Create room</button>
+      </form>
+    </dialog>
+  </body>
+</html>

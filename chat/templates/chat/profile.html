@@ -1,0 +1,113 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <meta name="description" content="Edit your Chat app profile and email address.">
+    <title>Profile · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'chat/css/profile.css' %}?v=2">
+    <script src="{% static 'chat/js/profile.js' %}?v=2" defer></script>
+  </head>
+  <body>
+    <header class="topbar profile-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <h1 class="page-title">Profile</h1>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <main class="profile-page">
+      {% if messages %}
+        <div class="profile-notices" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <section class="profile-card" aria-labelledby="profile-name">
+        <form class="profile-edit-form" method="post" enctype="multipart/form-data"
+              data-profile-edit-form
+              data-has-errors="{% if profile_form.errors %}true{% else %}false{% endif %}"
+              action="{% url 'chat:update_profile' %}">
+          {% csrf_token %}
+          <label class="profile-avatar-editor" for="{{ profile_form.avatar.id_for_label }}">
+            <span class="profile-avatar">
+              {% if profile.avatar %}
+                <img src="{% url 'chat:avatar_media' request.user.pk %}" alt="">
+              {% else %}
+                {{ display_name|slice:":1"|upper }}
+              {% endif %}
+            </span>
+            <span class="edit-photo-label">Edit photo</span>
+          </label>
+          {{ profile_form.avatar }}
+          {% for error in profile_form.avatar.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          <h2 id="profile-name">{{ display_name }}</h2>
+          <p class="profile-email">{{ request.user.email }}</p>
+          <label class="display-name-field" for="{{ profile_form.display_name.id_for_label }}">
+            <span>Display name</span>
+            {{ profile_form.display_name }}
+          </label>
+          {% for error in profile_form.display_name.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          <button class="edit-profile-button" type="submit" data-save-profile>Save profile</button>
+        </form>
+
+        <div class="profile-stats" aria-label="Social counts">
+          <div><strong>{{ friends_count }}</strong><span>Friends</span></div>
+          <div><strong>{{ following_count }}</strong><span>Following</span></div>
+          <div><strong>{{ followers_count }}</strong><span>Followers</span></div>
+        </div>
+
+        <button class="share-profile-button" type="button" data-share-profile
+                data-profile-url="{{ profile_url }}">↗ Share profile</button>
+        <p class="share-status" data-share-status role="status" aria-live="polite"></p>
+        <input class="share-link" type="url" data-share-link readonly hidden
+               aria-label="Profile link">
+      </section>
+
+      <section class="profile-section email-section" aria-labelledby="email-heading">
+        <h2 id="email-heading">Email address</h2>
+        <p class="current-email">{{ request.user.email }} <span>· Current login</span></p>
+
+        {% if profile.pending_email %}
+          {% if profile.pending_email_verified_at %}
+            <div class="pending-email-note">
+              <strong>New email: {{ profile.pending_email }}</strong>
+              <span>Verified · change takes effect {{ profile.pending_email_activation_at|date:"M j, Y, g:i A" }}. Your current email stays active for login until then.</span>
+            </div>
+          {% else %}
+            <div class="pending-email-note">
+              <strong>New email: {{ profile.pending_email }}</strong>
+              <span>Enter the verification code sent to this address.</span>
+            </div>
+            <form class="email-form verification-form" method="post"
+                  action="{% url 'chat:verify_email_change' %}">
+              {% csrf_token %}
+              <label for="{{ verification_form.code.id_for_label }}">6-digit verification code</label>
+              {{ verification_form.code }}
+              <button class="email-submit-button" type="submit">Verify email</button>
+            </form>
+            <form class="resend-code-form" method="post"
+                  action="{% url 'chat:request_email_change' %}">
+              {% csrf_token %}
+              <input type="hidden" name="email" value="{{ profile.pending_email }}">
+              <button class="text-button" type="submit">Send a new code</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <p class="email-help">After verification, your new email becomes your login email in 3 days.</p>
+          <form class="email-form" method="post" action="{% url 'chat:request_email_change' %}">
+            {% csrf_token %}
+            <label for="{{ email_form.email.id_for_label }}">New email address</label>
+            {{ email_form.email }}
+            <button class="email-submit-button" type="submit">Send verification code</button>
+          </form>
+        {% endif %}
+      </section>
+    </main>
+
+    {% include "chat/components/bottom_navigation.html" with active_page="profile" %}
+  </body>
+</html>

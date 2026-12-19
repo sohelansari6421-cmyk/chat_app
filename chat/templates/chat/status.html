@@ -1,0 +1,121 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f8">
+    <meta name="description" content="Share a 24-hour story with your audience.">
+    <title>Status · Chat app</title>
+    <link rel="stylesheet" href="{% static 'chat/css/app.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'chat/css/components/bottom-navigation.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'chat/css/status.css' %}?v=1">
+    <script src="{% static 'chat/js/status.js' %}?v=1" defer></script>
+  </head>
+  <body>
+    <header class="topbar status-topbar">
+      <a class="brand" href="{% url 'chat:home' %}">chat app</a>
+      <h1 class="page-title">Status</h1>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <main class="status-page">
+      {% if messages %}
+        <div class="status-notices" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      <section class="status-section" aria-labelledby="my-status-heading">
+        <h2 class="section-label" id="my-status-heading">My status</h2>
+        <button class="my-status-card" type="button" data-open-story-dialog>
+          <span class="story-avatar story-avatar-own">
+            {% if profile.avatar %}
+              <img src="{% url 'chat:avatar_media' request.user.pk %}" alt="">
+            {% else %}
+              {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            {% endif %}
+            <span class="story-add" aria-hidden="true">＋</span>
+          </span>
+          <span class="my-status-copy">
+            <strong>My status</strong>
+            <small>Tap to add a story · visible for 24 hours</small>
+          </span>
+          <span class="add-story-action">＋</span>
+        </button>
+      </section>
+
+      <section class="status-section recent-stories" aria-labelledby="recent-heading">
+        <h2 class="section-label" id="recent-heading">Recent updates</h2>
+        {% for story in stories %}
+          <article class="story-row" data-story-id="{{ story.pk }}">
+            <span class="story-ring">
+              <span class="story-avatar">
+                {% if story.author.profile.avatar %}
+                  <img src="{% url 'chat:avatar_media' story.author_id %}" alt="">
+                {% else %}
+                  {{ story.author.first_name|default:story.author.username|slice:":1"|upper }}
+                {% endif %}
+              </span>
+            </span>
+            <div class="story-details">
+              <a class="story-author" href="{% url 'chat:user_profile' story.author_id %}">
+                {{ story.author.get_full_name|default:story.author.username }}
+              </a>
+              <small>{{ story.created_at|date:"M j, g:i A" }}</small>
+              <span class="story-expiry">Expires in {{ story.expires_at|timeuntil }}</span>
+            </div>
+            <div class="story-media">
+              {% if story.is_video %}
+                <video src="{% url 'chat:story_media' story.pk %}" controls preload="metadata"
+                       aria-label="Story video from {{ story.author.get_full_name|default:story.author.username }}"></video>
+              {% else %}
+                <img src="{% url 'chat:story_media' story.pk %}"
+                     alt="Story from {{ story.author.get_full_name|default:story.author.username }}">
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <p class="empty-stories">No stories yet. Add one to share an update.</p>
+        {% endfor %}
+      </section>
+    </main>
+
+    {% include "chat/components/bottom_navigation.html" with active_page="status" %}
+
+    <dialog class="story-dialog" data-story-dialog aria-labelledby="story-dialog-title">
+      <form class="story-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <button class="story-dialog-close" type="button" data-close-story-dialog aria-label="Close">×</button>
+        <h2 id="story-dialog-title">Create story</h2>
+        <label class="story-upload" for="{{ form.media.id_for_label }}">
+          <span class="upload-mark" aria-hidden="true">＋</span>
+          <strong>Add photo or video</strong>
+          <small>Choose something to share for 24 hours</small>
+          {{ form.media }}
+        </label>
+        {% for error in form.media.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        <div class="media-preview" data-media-preview hidden></div>
+        <fieldset class="story-audience">
+          <legend>Who can see this story?</legend>
+          <div class="audience-choices">
+            {% for value, label in form.audience.field.choices %}
+              <label class="audience-choice" for="audience-{{ value }}">
+                <input id="audience-{{ value }}" type="radio"
+                       name="{{ form.audience.html_name }}" value="{{ value }}"
+                       {% if form.audience.value == value or not form.audience.value and forloop.first %}checked{% endif %}
+                       required>
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.audience.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </fieldset>
+        <div class="story-form-footer">
+          <span>Visible for 24 hours</span>
+          <button class="share-story-button" type="submit">Share story</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
